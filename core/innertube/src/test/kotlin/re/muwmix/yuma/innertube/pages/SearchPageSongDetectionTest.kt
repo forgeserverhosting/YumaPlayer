@@ -46,6 +46,32 @@ class SearchPageSongDetectionTest {
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
 
     @Test
+    fun fixedColumnDurationIsUsedWhenMetadataColumnsOmitIt() {
+        val row =
+            renderer(
+                navigationEndpoint = null,
+                playlistItemData =
+                    MusicResponsiveListItemRenderer.PlaylistItemData(
+                        playlistSetVideoId = null,
+                        videoId = "fixed-duration-video",
+                    ),
+            ).copy(
+                fixedColumns =
+                    listOf(
+                        MusicResponsiveListItemRenderer.FlexColumn(
+                            MusicResponsiveListItemRenderer.FlexColumn.MusicResponsiveListItemFlexColumnRenderer(
+                                text = Runs(runs = listOf(Run(text = "3:21", navigationEndpoint = null))),
+                            ),
+                        ),
+                    ),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertEquals(201, song?.duration)
+    }
+
+    @Test
     fun sparseSearchRowCanOmitOptionalFieldsAndStillDecodeAsSong() {
         val row =
             Json.decodeFromString<MusicResponsiveListItemRenderer>(

@@ -46,7 +46,7 @@ object SearchPage {
                                 id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
                             )
                         },
-                    duration = metadata.duration(),
+                    duration = renderer.fixedDuration ?: metadata.duration(),
                     viewCountText = metadata.viewCountText(),
                     viewCount = metadata.viewCount(),
                     thumbnail = thumbnail ?: youtubeSongThumbnailFallback(videoId),
@@ -167,6 +167,17 @@ private fun MusicResponsiveListItemRenderer.metadataGroups(clean: Boolean = true
             }
     return if (clean) groups.clean() else groups
 }
+
+private val MusicResponsiveListItemRenderer.fixedDuration: Int?
+    get() =
+        fixedColumns
+            ?.firstOrNull()
+            ?.musicResponsiveListItemFlexColumnRenderer
+            ?.text
+            ?.runs
+            ?.firstOrNull()
+            ?.text
+            ?.parseTime()
 
 private fun MusicResponsiveListItemRenderer.watchEndpoint(): WatchEndpoint? =
     navigationEndpoint?.anyWatchEndpoint
