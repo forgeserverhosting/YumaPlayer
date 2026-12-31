@@ -79,6 +79,47 @@ jobs:
           cp "$APK" artifact/YumaPlayer-test-arm64-debug.apk
           sha256sum artifact/YumaPlayer-test-arm64-debug.apk
 
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK="artifact/YumaPlayer-test-arm64-debug.apk"
+            APP_ID="re.muwmix.yumaplayer.debug"
+            adb install -r "$APK"
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            for attempt in $(seq 1 30); do
+              if adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+            if ! adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+              echo "YumaPlayer did not remain running after launch."
+              adb logcat -d -t 4000 | tail -n 250
+              exit 1
+            fi
+            sleep 15
+            if ! adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+              echo "YumaPlayer exited during the startup smoke test."
+              adb logcat -d -t 4000 | tail -n 250
+              exit 1
+            fi
+            echo "PASS: APK installed and YumaPlayer stayed running for the startup smoke test."
+            adb shell dumpsys activity activities | grep -F "$APP_ID" || true
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
