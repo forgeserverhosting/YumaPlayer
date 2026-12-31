@@ -89,7 +89,7 @@ class SearchPageSongDetectionTest {
                 navigationEndpoint = browseNavigation(),
                 playlistItemData =
                     MusicResponsiveListItemRenderer.PlaylistItemData(
-                        playlistSetVideoId = null,
+                        playlistSetVideoId = "playlist-set-video-id",
                         videoId = "playlist-video-id",
                     ),
             )
@@ -99,6 +99,7 @@ class SearchPageSongDetectionTest {
         assertTrue(row.isSong)
         assertEquals("playlist-video-id", song?.id)
         assertEquals("Test Track", song?.title)
+        assertEquals("playlist-set-video-id", song?.setVideoId)
         assertEquals(
             "https://i.ytimg.com/vi/playlist-video-id/hqdefault.jpg",
             song?.thumbnail,
