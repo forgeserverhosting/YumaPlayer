@@ -46,6 +46,9 @@ jobs:
       - name: Run Spotify core unit tests
         run: ./gradlew :spotifycore:test
 
+      - name: Run Spotify playback unit tests
+        run: ./gradlew :app:testGmsMobileArm64DebugUnitTest
+
       - name: Build debug APK
         run: ./gradlew assembleGmsMobileArm64Debug
         env:
