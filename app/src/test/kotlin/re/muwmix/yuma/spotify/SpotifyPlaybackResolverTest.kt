@@ -96,6 +96,22 @@ class SpotifyPlaybackResolverTest {
         }
 
     @Test
+    fun retriesSuccessfulEmptySearchWithoutAccountContext() =
+        runBlocking {
+            val track = spotifyTrack("empty-account-context")
+            val match = song("yt-anonymous", "Song empty-account-context", "Artist", 200)
+            coEvery { YouTube.search(any(), any(), true) } returns
+                Result.success(SearchResult(items = emptyList(), continuation = null))
+            coEvery { YouTube.search(any(), any(), false) } returns
+                Result.success(SearchResult(items = listOf(match), continuation = null))
+            coEvery { YouTube.searchSummary(any(), any()) } returns failureOfSummary()
+
+            val resolved = SpotifyPlaybackResolver.resolveToMetadata(track)
+
+            assertEquals("yt-anonymous", resolved?.id)
+        }
+
+    @Test
     fun acceptsTheSongThatMatchesArtistTitleAndDuration() =
         runBlocking {
             val match = song("yt1", "Song matching", "Artist", 200)

@@ -26,6 +26,7 @@ import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
 import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
 import re.muwmix.yuma.models.MediaMetadata
@@ -365,17 +366,34 @@ object SpotifyPlaybackResolver {
                     searchText,
                 )
                 var results = executeSearch(searchText, mode, useAccountContext = true)
-                if (results.isFailure) {
+                fun hasRelevantCandidates(items: List<YTItem>): Boolean =
+                    when (mode) {
+                        SearchMode.SONGS -> items.any { it is SongItem }
+                        SearchMode.SUMMARY -> items.any { it is SongItem || it is AlbumItem }
+                    }
+
+                val initialItems = results.getOrNull().orEmpty()
+                val retryReason =
+                    when {
+                        results.isFailure -> "request failed"
+                        !hasRelevantCandidates(initialItems) -> "no usable song or album candidates"
+                        else -> null
+                    }
+                if (retryReason != null) {
                     Timber.tag("SpotifyMatching").d(
-                        "RETRY [%s] useAccountContext=false: query='%s', err=%s",
+                        "RETRY [%s] useAccountContext=false: query='%s', reason='%s', err=%s",
                         mode,
                         searchText,
+                        retryReason,
                         results.exceptionOrNull()?.message,
                     )
                     val fallbackResults = executeSearch(searchText, mode, useAccountContext = false)
                     if (fallbackResults.isSuccess) {
-                        results = fallbackResults
-                    } else {
+                        val fallbackItems = fallbackResults.getOrNull().orEmpty()
+                        if (results.isFailure || hasRelevantCandidates(fallbackItems)) {
+                            results = fallbackResults
+                        }
+                    } else if (results.isFailure) {
                         val error = fallbackResults.exceptionOrNull() ?: results.exceptionOrNull()
                         lastFailure.set(error)
                         failedSearches.incrementAndGet()
