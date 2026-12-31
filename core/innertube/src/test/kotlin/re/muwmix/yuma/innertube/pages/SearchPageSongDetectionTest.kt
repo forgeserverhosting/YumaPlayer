@@ -46,6 +46,69 @@ class SearchPageSongDetectionTest {
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
 
     @Test
+    fun playlistSetVideoIdFallsBackToTheWatchEndpoint() {
+        val endpoint =
+            NavigationEndpoint(
+                watchEndpoint =
+                    WatchEndpoint(
+                        videoId = "endpoint-video-id",
+                        playlistSetVideoId = "endpoint-set-video-id",
+                    ),
+            )
+        val row = renderer(navigationEndpoint = endpoint)
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertEquals("endpoint-video-id", song?.id)
+        assertEquals("endpoint-set-video-id", song?.setVideoId)
+    }
+
+    @Test
+    fun thumbnailDimensionsCanBeOmittedFromSearchRows() {
+        val row =
+            Json.decodeFromString<MusicResponsiveListItemRenderer>(
+                """
+                {
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Thumbnail Track"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "playlistItemData": {
+                    "videoId": "thumbnail-video-id"
+                  },
+                  "thumbnail": {
+                    "musicThumbnailRenderer": {
+                      "thumbnail": {
+                        "thumbnails": [
+                          {
+                            "url": "https://i.ytimg.com/vi/thumbnail-video-id/hqdefault.jpg"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """.trimIndent(),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertEquals(
+            "https://i.ytimg.com/vi/thumbnail-video-id/hqdefault.jpg",
+            song?.thumbnail,
+        )
+    }
+
+    @Test
     fun fixedColumnDurationIsUsedWhenMetadataColumnsOmitIt() {
         val row =
             renderer(
