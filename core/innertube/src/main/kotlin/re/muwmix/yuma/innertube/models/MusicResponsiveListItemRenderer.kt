@@ -24,14 +24,14 @@ import re.muwmix.yuma.innertube.models.BrowseEndpoint.BrowseEndpointContextSuppo
  */
 @Serializable
 data class MusicResponsiveListItemRenderer(
-    val badges: List<Badges>?,
-    val fixedColumns: List<FlexColumn>?,
+    val badges: List<Badges>? = null,
+    val fixedColumns: List<FlexColumn>? = null,
     val flexColumns: List<FlexColumn>,
-    val thumbnail: ThumbnailRenderer?,
-    val menu: Menu?,
-    val playlistItemData: PlaylistItemData?,
-    val overlay: Overlay?,
-    val navigationEndpoint: NavigationEndpoint?,
+    val thumbnail: ThumbnailRenderer? = null,
+    val menu: Menu? = null,
+    val playlistItemData: PlaylistItemData? = null,
+    val overlay: Overlay? = null,
+    val navigationEndpoint: NavigationEndpoint? = null,
     val customIndexColumn: CustomIndexColumn? = null,
 ) {
     /**
@@ -105,7 +105,7 @@ data class MusicResponsiveListItemRenderer(
 
     @Serializable
     data class PlaylistItemData(
-        val playlistSetVideoId: String?,
+        val playlistSetVideoId: String? = null,
         val videoId: String,
     )
 

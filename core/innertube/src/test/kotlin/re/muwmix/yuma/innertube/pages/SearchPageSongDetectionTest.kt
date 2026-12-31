@@ -4,6 +4,8 @@
 
 package re.muwmix.yuma.innertube.pages
 
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -42,6 +44,43 @@ class SearchPageSongDetectionTest {
 
     private fun browseNavigation() =
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
+
+    @Test
+    fun sparseSearchRowCanOmitOptionalFieldsAndStillDecodeAsSong() {
+        val row =
+            Json.decodeFromString<MusicResponsiveListItemRenderer>(
+                """
+                {
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Sparse Track"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "playlistItemData": {
+                    "videoId": "sparse-video-id"
+                  }
+                }
+                """.trimIndent(),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertTrue(row.isSong)
+        assertEquals("sparse-video-id", song?.id)
+        assertEquals("Sparse Track", song?.title)
+        assertEquals(
+            "https://i.ytimg.com/vi/sparse-video-id/hqdefault.jpg",
+            song?.thumbnail,
+        )
+    }
 
     @Test
     fun playlistVideoIdKeepsSongWhenRowNavigationPointsToAlbum() {
