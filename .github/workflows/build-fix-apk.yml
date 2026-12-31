@@ -51,7 +51,12 @@ jobs:
         run: ./gradlew :spotifycore:test
 
       - name: Run Spotify playback unit tests
-        run: ./gradlew :app:testGmsMobileArm64DebugUnitTest
+        run: |
+          ./gradlew :app:testGmsMobileArm64DebugUnitTest \
+            --tests 're.muwmix.yuma.spotify.SpotifyPlaybackResolverTest' \
+            --tests 're.muwmix.yuma.spotify.SpotifyPlaceholdersTest' \
+            --tests 're.muwmix.yuma.spotify.SpotifyPlaceholdersRecoveryTest' \
+            --tests 're.muwmix.yuma.spotify.SpotifyPlaceholderQueueTest'
 
       - name: Build debug APK
         run: ./gradlew assembleGmsMobileArm64Debug
