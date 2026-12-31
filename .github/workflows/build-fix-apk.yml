@@ -38,11 +38,16 @@ jobs:
         with:
           cache-cleanup: on-success
 
-      - name: Build debug APK
+      - name: Run InnerTube unit tests
         run: |
           chmod +x gradlew
           ./gradlew :core:innertube:test
-          ./gradlew assembleGmsMobileArm64Debug
+
+      - name: Run Spotify core unit tests
+        run: ./gradlew :spotifycore:test
+
+      - name: Build debug APK
+        run: ./gradlew assembleGmsMobileArm64Debug
         env:
           PULL_REQUEST: "false"
           GITHUB_EVENT_NAME: ${{ github.event_name }}
