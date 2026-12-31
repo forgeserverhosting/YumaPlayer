@@ -62,8 +62,9 @@ data class SearchSummaryPage(
             val subtitle = renderer.subtitle.runs?.splitBySeparator()
             return when {
                 renderer.onTap.watchEndpoint != null -> {
+                    val videoId = renderer.onTap.watchEndpoint.videoId ?: return null
                     SongItem(
-                        id = renderer.onTap.watchEndpoint.videoId ?: return null,
+                        id = videoId,
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
@@ -88,7 +89,8 @@ data class SearchSummaryPage(
                                 ?.firstOrNull()
                                 ?.text
                                 ?.parseTime(),
-                        thumbnail = renderer.thumbnail.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
+                        thumbnail = renderer.thumbnail.musicThumbnailRenderer?.getThumbnailUrl()
+                            ?: youtubeSongThumbnailFallback(videoId),
                         explicit =
                             renderer.subtitleBadges?.find {
                                 it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
