@@ -54,7 +54,9 @@ object SearchPage {
                     thumbnail = thumbnail ?: youtubeSongThumbnailFallback(videoId),
                     explicit = renderer.isExplicit,
                     endpoint = endpoint,
-                    setVideoId = renderer.playlistItemData?.playlistSetVideoId ?: endpoint?.playlistSetVideoId,
+                    setVideoId =
+                        renderer.playlistItemData?.playlistSetVideoId?.takeIf { it.isNotBlank() }
+                            ?: endpoint?.playlistSetVideoId?.takeIf { it.isNotBlank() },
                 )
             }
 

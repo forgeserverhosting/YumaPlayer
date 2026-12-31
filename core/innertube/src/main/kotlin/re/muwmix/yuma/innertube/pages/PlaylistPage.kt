@@ -62,7 +62,9 @@ internal fun MusicResponsiveListItemRenderer.toSongItem(albumColumnIndex: Int? =
         thumbnail = thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
         explicit = isExplicit,
         endpoint = endpoint,
-        setVideoId = playlistItemData?.playlistSetVideoId ?: endpoint?.playlistSetVideoId,
+        setVideoId =
+            playlistItemData?.playlistSetVideoId?.takeIf { it.isNotBlank() }
+                ?: endpoint?.playlistSetVideoId?.takeIf { it.isNotBlank() },
     )
 }
 

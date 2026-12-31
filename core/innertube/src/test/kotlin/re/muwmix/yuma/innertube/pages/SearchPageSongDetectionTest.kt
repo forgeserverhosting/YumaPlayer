@@ -181,6 +181,82 @@ class SearchPageSongDetectionTest {
     }
 
     @Test
+    fun blankPlaylistItemSetVideoIdFallsBackToTheWatchEndpoint() {
+        val endpoint =
+            NavigationEndpoint(
+                watchEndpoint =
+                    WatchEndpoint(
+                        videoId = "endpoint-video-id",
+                        playlistSetVideoId = "endpoint-set-video-id",
+                    ),
+            )
+        val row =
+            renderer(
+                navigationEndpoint = endpoint,
+                playlistItemData =
+                    MusicResponsiveListItemRenderer.PlaylistItemData(
+                        playlistSetVideoId = "",
+                        videoId = "playlist-item-video-id",
+                    ),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertEquals("playlist-item-video-id", song?.id)
+        assertEquals("endpoint-set-video-id", song?.setVideoId)
+    }
+
+    @Test
+    fun playlistRowsAlsoFallBackWhenPlaylistItemSetVideoIdIsBlank() {
+        val row =
+            Json.decodeFromString<MusicResponsiveListItemRenderer>(
+                """
+                {
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Playlist Track"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "navigationEndpoint": {
+                    "watchEndpoint": {
+                      "videoId": "endpoint-video-id",
+                      "playlistSetVideoId": "endpoint-set-video-id"
+                    }
+                  },
+                  "playlistItemData": {
+                    "videoId": "playlist-item-video-id",
+                    "playlistSetVideoId": ""
+                  },
+                  "thumbnail": {
+                    "musicThumbnailRenderer": {
+                      "thumbnail": {
+                        "thumbnails": [
+                          {
+                            "url": "https://i.ytimg.com/vi/playlist-item-video-id/hqdefault.jpg"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """.trimIndent(),
+            )
+
+        val song = PlaylistPage.fromMusicResponsiveListItemRenderer(row)
+
+        assertEquals("playlist-item-video-id", song?.id)
+        assertEquals("endpoint-set-video-id", song?.setVideoId)
+    }
+
+    @Test
     fun thumbnailDimensionsCanBeOmittedFromSearchRows() {
         val row =
             Json.decodeFromString<MusicResponsiveListItemRenderer>(
