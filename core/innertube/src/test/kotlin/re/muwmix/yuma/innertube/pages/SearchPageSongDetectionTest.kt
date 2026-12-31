@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import re.muwmix.yuma.innertube.models.BrowseEndpoint
 import re.muwmix.yuma.innertube.models.MusicResponsiveListItemRenderer
+import re.muwmix.yuma.innertube.models.Menu
 import re.muwmix.yuma.innertube.models.NavigationEndpoint
 import re.muwmix.yuma.innertube.models.Runs
 import re.muwmix.yuma.innertube.models.Run
@@ -44,6 +45,35 @@ class SearchPageSongDetectionTest {
 
     private fun browseNavigation() =
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
+
+    @Test
+    fun menuEntriesCanOmitUnselectedRendererVariants() {
+        val menu =
+            Json.decodeFromString<Menu>(
+                """
+                {
+                  "menuRenderer": {
+                    "items": [
+                      {
+                        "menuNavigationItemRenderer": {
+                          "text": { "runs": [] },
+                          "icon": { "iconType": "MORE" },
+                          "navigationEndpoint": {}
+                        }
+                      }
+                    ],
+                    "topLevelButtons": [{}]
+                  }
+                }
+                """.trimIndent(),
+            )
+
+        val item = menu.menuRenderer.items?.singleOrNull()
+
+        assertNull(item?.menuServiceItemRenderer)
+        assertNull(item?.toggleMenuServiceItemRenderer)
+        assertNull(menu.menuRenderer.topLevelButtons?.singleOrNull()?.buttonRenderer)
+    }
 
     @Test
     fun playlistSetVideoIdFallsBackToTheWatchEndpoint() {
