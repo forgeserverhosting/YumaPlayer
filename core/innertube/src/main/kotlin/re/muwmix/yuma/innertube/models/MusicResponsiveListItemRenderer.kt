@@ -99,7 +99,7 @@ data class MusicResponsiveListItemRenderer(
     ) {
         @Serializable
         data class MusicResponsiveListItemFlexColumnRenderer(
-            val text: Runs?,
+            val text: Runs? = null,
         )
     }
 
@@ -123,7 +123,7 @@ data class MusicResponsiveListItemRenderer(
             ) {
                 @Serializable
                 data class MusicPlayButtonRenderer(
-                    val playNavigationEndpoint: NavigationEndpoint?,
+                    val playNavigationEndpoint: NavigationEndpoint? = null,
                 )
             }
         }
@@ -135,7 +135,7 @@ data class MusicResponsiveListItemRenderer(
     ) {
         @Serializable
         data class MusicCustomIndexColumnRenderer(
-            val text: Runs?,
+            val text: Runs? = null,
         )
     }
 }

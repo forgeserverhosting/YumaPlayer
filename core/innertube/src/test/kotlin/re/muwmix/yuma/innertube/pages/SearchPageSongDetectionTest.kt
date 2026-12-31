@@ -62,6 +62,14 @@ class SearchPageSongDetectionTest {
                           ]
                         }
                       }
+                    },
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {}
+                      }
+                    },
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {}
                     }
                   ],
                   "playlistItemData": {
