@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: yuma-search-playback-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-arm64-debug:
     name: Build GMS Mobile ARM64 debug APK
