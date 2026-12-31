@@ -49,7 +49,10 @@ private fun MusicResponsiveListItemRenderer.belongsToPlaylist(playlistId: String
 
 internal fun MusicResponsiveListItemRenderer.toSongItem(albumColumnIndex: Int? = 2): SongItem? {
     val endpoint = watchEndpoint()
-    val videoId = playlistItemData?.videoId ?: endpoint?.videoId ?: return null
+    val videoId =
+        playlistItemData?.videoId?.takeIf { it.isNotBlank() }
+            ?: endpoint?.videoId?.takeIf { it.isNotBlank() }
+            ?: return null
     val metadataGroups = metadataGroups()
     return SongItem(
         id = videoId,

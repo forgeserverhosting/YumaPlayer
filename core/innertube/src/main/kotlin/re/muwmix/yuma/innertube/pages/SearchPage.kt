@@ -36,7 +36,10 @@ object SearchPage {
         return when {
             renderer.isSong -> {
                 val endpoint = renderer.watchEndpoint()
-                val videoId = renderer.playlistItemData?.videoId ?: endpoint?.videoId ?: return null
+                val videoId =
+                    renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() }
+                        ?: endpoint?.videoId?.takeIf { it.isNotBlank() }
+                        ?: return null
                 SongItem(
                     id = videoId,
                     title = title,
