@@ -100,6 +100,15 @@ class SearchPageSongDetectionTest {
                   ],
                   "playlistItemData": {
                     "videoId": "sparse-video-id"
+                  },
+                  "thumbnail": {
+                    "musicThumbnailRenderer": {
+                      "thumbnail": {}
+                    }
+                  },
+                  "badges": [{}],
+                  "menu": {
+                    "menuRenderer": {}
                   }
                 }
                 """.trimIndent(),
