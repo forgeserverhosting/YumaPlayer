@@ -8,7 +8,6 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -117,11 +116,12 @@ class SpotifyPlaceholdersTest {
             val track = placeholder("cancelled-owner")
             SpotifyPlaceholders.register(listOf(track))
             val started = CompletableDeferred<Unit>()
+            val finishLookup = CompletableDeferred<Unit>()
             var calls = 0
             coEvery { SpotifyPlaybackResolver.resolveToMetadata(any(), any(), any(), any()) } coAnswers {
                 if (++calls == 1) {
                     started.complete(Unit)
-                    awaitCancellation()
+                    finishLookup.await()
                 }
                 matched("yt-after-retry")
             }
@@ -131,7 +131,9 @@ class SpotifyPlaceholdersTest {
             val waiter = async { SpotifyPlaceholders.resolve(track.id, database) }
             delay(50)
             owner.cancel()
+            finishLookup.complete(Unit)
 
             assertEquals("yt-after-retry", withTimeout(5_000) { waiter.await() }?.id)
+            coVerify(exactly = 1) { SpotifyPlaybackResolver.resolveToMetadata(any(), any(), any(), any()) }
         }
 }
