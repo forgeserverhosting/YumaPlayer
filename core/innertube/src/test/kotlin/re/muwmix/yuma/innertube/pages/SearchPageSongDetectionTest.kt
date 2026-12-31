@@ -47,6 +47,53 @@ class SearchPageSongDetectionTest {
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
 
     @Test
+    fun animatedThumbnailBackupProvidesTheSearchSongArtwork() {
+        val row =
+            Json.decodeFromString<MusicResponsiveListItemRenderer>(
+                """
+                {
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Animated Track"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "playlistItemData": {
+                    "videoId": "animated-video-id"
+                  },
+                  "thumbnail": {
+                    "musicAnimatedThumbnailRenderer": {
+                      "backupRenderer": {
+                        "thumbnail": {
+                          "thumbnails": [
+                            {
+                              "url": "https://i.ytimg.com/vi/animated-video-id/hq720.jpg"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+                """.trimIndent(),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertEquals(
+            "https://i.ytimg.com/vi/animated-video-id/hq720.jpg",
+            song?.thumbnail,
+        )
+    }
+
+    @Test
     fun partialAnimatedThumbnailAndOverlayWrappersCanDecode() {
         val row =
             Json.decodeFromString<MusicResponsiveListItemRenderer>(

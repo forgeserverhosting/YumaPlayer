@@ -29,7 +29,9 @@ data class SearchResult(
 object SearchPage {
     fun toYTItem(renderer: MusicResponsiveListItemRenderer): YTItem? {
         val title = renderer.titleText ?: return null
-        val thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl()
+        val thumbnail =
+            renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl()
+                ?: renderer.thumbnail?.musicAnimatedThumbnailRenderer?.backupRenderer?.getThumbnailUrl()
         val metadata = renderer.metadataGroups()
         return when {
             renderer.isSong -> {
