@@ -393,7 +393,7 @@ object SpotifyPlaybackResolver {
                         if (results.isFailure || hasRelevantCandidates(fallbackItems)) {
                             results = fallbackResults
                         }
-                    } else if (results.isFailure) {
+                    } else {
                         val error = fallbackResults.exceptionOrNull() ?: results.exceptionOrNull()
                         lastFailure.set(error)
                         failedSearches.incrementAndGet()

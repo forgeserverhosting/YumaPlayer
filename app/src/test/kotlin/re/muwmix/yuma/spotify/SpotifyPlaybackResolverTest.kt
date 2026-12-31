@@ -112,6 +112,29 @@ class SpotifyPlaybackResolverTest {
         }
 
     @Test
+    fun failedAnonymousRetryAfterEmptyAuthenticatedSearchIsReportedAsFailure() =
+        runBlocking {
+            coEvery { YouTube.search(any(), any(), true) } returns
+                Result.success(SearchResult(items = emptyList(), continuation = null))
+            coEvery { YouTube.search(any(), any(), false) } returns
+                Result.failure(IOException("anonymous search unavailable"))
+
+            val emptySummary =
+                Result.success(re.muwmix.yuma.innertube.pages.SearchSummaryPage(summaries = emptyList()))
+            coEvery { YouTube.searchSummary(any(), any()) } returns emptySummary
+
+            try {
+                SpotifyPlaybackResolver.resolveToMetadata(
+                    spotifyTrack("empty-then-error"),
+                    throwOnSearchFailure = true,
+                )
+                fail("a failed fallback request must not be treated as a confirmed no-match")
+            } catch (expected: IOException) {
+                // The placeholder path can retry instead of negative-caching a transient failure.
+            }
+        }
+
+    @Test
     fun acceptsTheSongThatMatchesArtistTitleAndDuration() =
         runBlocking {
             val match = song("yt1", "Song matching", "Artist", 200)
