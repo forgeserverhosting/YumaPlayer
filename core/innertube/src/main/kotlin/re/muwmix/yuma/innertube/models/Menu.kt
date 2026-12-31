@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Menu(
-    val menuRenderer: MenuRenderer,
+    val menuRenderer: MenuRenderer = MenuRenderer(),
 ) {
     @Serializable
     data class MenuRenderer(

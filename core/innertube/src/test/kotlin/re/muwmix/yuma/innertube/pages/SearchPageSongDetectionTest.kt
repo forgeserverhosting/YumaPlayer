@@ -107,9 +107,7 @@ class SearchPageSongDetectionTest {
                     }
                   },
                   "badges": [{}],
-                  "menu": {
-                    "menuRenderer": {}
-                  }
+                  "menu": {}
                 }
                 """.trimIndent(),
             )
