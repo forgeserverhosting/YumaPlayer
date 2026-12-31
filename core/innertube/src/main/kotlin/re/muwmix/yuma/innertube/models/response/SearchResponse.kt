@@ -19,7 +19,7 @@ data class SearchResponse(
 ) {
     @Serializable
     data class Contents(
-        val tabbedSearchResultsRenderer: Tabs?,
+        val tabbedSearchResultsRenderer: Tabs? = null,
     )
 
     @Serializable
@@ -29,7 +29,7 @@ data class SearchResponse(
         @Serializable
         data class MusicShelfContinuation(
             val contents: List<Content>,
-            val continuations: List<Continuation>?,
+            val continuations: List<Continuation>? = null,
         ) {
             @Serializable
             data class Content(

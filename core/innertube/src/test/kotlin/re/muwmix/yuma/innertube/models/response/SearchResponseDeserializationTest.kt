@@ -14,7 +14,7 @@ class SearchResponseDeserializationTest {
     private val json = Json
 
     @Test
-    fun regularSearchResponseCanOmitContinuationContents() {
+    fun regularSearchResponseCanOmitContinuationAndOptionalTabFields() {
         val response =
             json.decodeFromString<SearchResponse>(
                 """
@@ -24,9 +24,7 @@ class SearchResponseDeserializationTest {
                       "tabs": [
                         {
                           "tabRenderer": {
-                            "title": "Songs",
-                            "content": null,
-                            "endpoint": null
+                            "title": "Songs"
                           }
                         }
                       ]
@@ -37,19 +35,21 @@ class SearchResponseDeserializationTest {
             )
 
         assertNotNull(response.contents)
+        assertNotNull(response.contents?.tabbedSearchResultsRenderer)
         assertNull(response.continuationContents)
+        assertNull(response.contents?.tabbedSearchResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content)
+        assertNull(response.contents?.tabbedSearchResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.endpoint)
     }
 
     @Test
-    fun continuationResponseCanOmitRegularContents() {
+    fun continuationResponseCanOmitRegularContentsAndFinalPageContinuationList() {
         val response =
             json.decodeFromString<SearchResponse>(
                 """
                 {
                   "continuationContents": {
                     "musicShelfContinuation": {
-                      "contents": [],
-                      "continuations": null
+                      "contents": []
                     }
                   }
                 }
@@ -58,5 +58,6 @@ class SearchResponseDeserializationTest {
 
         assertNull(response.contents)
         assertNotNull(response.continuationContents)
+        assertNull(response.continuationContents?.musicShelfContinuation?.continuations)
     }
 }
