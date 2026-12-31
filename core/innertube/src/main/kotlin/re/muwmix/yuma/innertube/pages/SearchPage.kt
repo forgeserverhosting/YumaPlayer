@@ -34,8 +34,9 @@ object SearchPage {
         return when {
             renderer.isSong -> {
                 val endpoint = renderer.watchEndpoint()
+                val videoId = renderer.playlistItemData?.videoId ?: endpoint?.videoId ?: return null
                 SongItem(
-                    id = renderer.playlistItemData?.videoId ?: endpoint?.videoId ?: return null,
+                    id = videoId,
                     title = title,
                     artists = metadata.getOrNull(0).toArtists(),
                     album =
@@ -48,7 +49,7 @@ object SearchPage {
                     duration = metadata.duration(),
                     viewCountText = metadata.viewCountText(),
                     viewCount = metadata.viewCount(),
-                    thumbnail = thumbnail ?: return null,
+                    thumbnail = thumbnail ?: youtubeSongThumbnailFallback(videoId),
                     explicit = renderer.isExplicit,
                     endpoint = endpoint,
                 )
@@ -258,3 +259,7 @@ private fun List<List<Run>>.lastText(): String? =
         ?.takeIf { it.isNotBlank() }
 
 private val ViewCountRegex = Regex("""([\d.,]+)\s*([KMB]?)""", RegexOption.IGNORE_CASE)
+
+
+internal fun youtubeSongThumbnailFallback(videoId: String): String =
+    "https://i.ytimg.com/vi/$videoId/hqdefault.jpg"
