@@ -34,8 +34,27 @@ data class MusicResponsiveListItemRenderer(
     val navigationEndpoint: NavigationEndpoint?,
     val customIndexColumn: CustomIndexColumn? = null,
 ) {
+    /**
+     * A track can expose its video ID through playlistItemData or the thumbnail
+     * overlay while its row navigation endpoint points somewhere else (for
+     * example, to an album). Treat those rows as songs too; SearchPage can then
+     * resolve the playable video ID using the same fallbacks.
+     */
     val isSong: Boolean
-        get() = navigationEndpoint == null || navigationEndpoint.watchEndpoint != null || navigationEndpoint.watchPlaylistEndpoint != null
+        get() =
+            navigationEndpoint == null ||
+                navigationEndpoint.watchEndpoint != null ||
+                navigationEndpoint.watchPlaylistEndpoint != null ||
+                !playlistItemData?.videoId.isNullOrBlank() ||
+                !overlay
+                    ?.musicItemThumbnailOverlayRenderer
+                    ?.content
+                    ?.musicPlayButtonRenderer
+                    ?.playNavigationEndpoint
+                    ?.anyWatchEndpoint
+                    ?.videoId
+                    .isNullOrBlank()
+
     val isPlaylist: Boolean
         get() =
             navigationEndpoint
