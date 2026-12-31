@@ -14,8 +14,8 @@ import re.muwmix.yuma.innertube.models.Tabs
 
 @Serializable
 data class SearchResponse(
-    val contents: Contents?,
-    val continuationContents: ContinuationContents?,
+    val contents: Contents? = null,
+    val continuationContents: ContinuationContents? = null,
 ) {
     @Serializable
     data class Contents(
