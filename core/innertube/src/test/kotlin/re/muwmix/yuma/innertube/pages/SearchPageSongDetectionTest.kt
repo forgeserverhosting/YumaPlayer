@@ -47,6 +47,46 @@ class SearchPageSongDetectionTest {
         NavigationEndpoint(browseEndpoint = BrowseEndpoint(browseId = "MPREtestAlbum"))
 
     @Test
+    fun partialAnimatedThumbnailAndOverlayWrappersCanDecode() {
+        val row =
+            Json.decodeFromString<MusicResponsiveListItemRenderer>(
+                """
+                {
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Partial Wrapper Track"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "playlistItemData": {
+                    "videoId": "partial-wrapper-video"
+                  },
+                  "thumbnail": {
+                    "musicAnimatedThumbnailRenderer": {}
+                  },
+                  "overlay": {}
+                }
+                """.trimIndent(),
+            )
+
+        val song = SearchPage.toYTItem(row) as? SongItem
+
+        assertTrue(row.isSong)
+        assertEquals("partial-wrapper-video", song?.id)
+        assertEquals(
+            "https://i.ytimg.com/vi/partial-wrapper-video/hqdefault.jpg",
+            song?.thumbnail,
+        )
+    }
+
+    @Test
     fun menuEntriesCanOmitUnselectedRendererVariants() {
         val menu =
             Json.decodeFromString<Menu>(

@@ -29,7 +29,7 @@ data class ThumbnailRenderer(
 
     @Serializable
     data class MusicAnimatedThumbnailRenderer(
-        val animatedThumbnail: Thumbnails,
-        val backupRenderer: MusicThumbnailRenderer,
+        val animatedThumbnail: Thumbnails = Thumbnails(emptyList()),
+        val backupRenderer: MusicThumbnailRenderer = MusicThumbnailRenderer(),
     )
 }

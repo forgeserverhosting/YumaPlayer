@@ -111,15 +111,15 @@ data class MusicResponsiveListItemRenderer(
 
     @Serializable
     data class Overlay(
-        val musicItemThumbnailOverlayRenderer: MusicItemThumbnailOverlayRenderer,
+        val musicItemThumbnailOverlayRenderer: MusicItemThumbnailOverlayRenderer = MusicItemThumbnailOverlayRenderer(),
     ) {
         @Serializable
         data class MusicItemThumbnailOverlayRenderer(
-            val content: Content,
+            val content: Content = Content(),
         ) {
             @Serializable
             data class Content(
-                val musicPlayButtonRenderer: MusicPlayButtonRenderer,
+                val musicPlayButtonRenderer: MusicPlayButtonRenderer = MusicPlayButtonRenderer(),
             ) {
                 @Serializable
                 data class MusicPlayButtonRenderer(
