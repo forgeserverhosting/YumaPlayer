@@ -371,27 +371,39 @@ fun SplashOverlay(
         }
 
         var lastNanos = 0L
+        var nextBackgroundUpdateNanos = 0L
         while (isActive && (persistAsBackground || !introCompleted)) {
             if (persistAsBackground && introCompleted && !currentBgVisible.value) {
                 snapshotFlow { currentBgVisible.value }.first { it }
                 lastNanos = 0L
+                nextBackgroundUpdateNanos = 0L
                 continue
             }
             val now = withFrameNanos { it }
             if (lastNanos == 0L) {
                 lastNanos = now
+                nextBackgroundUpdateNanos =
+                    if (persistAsBackground && introCompleted) {
+                        now + PersistentBackgroundFrameIntervalNanos
+                    } else {
+                        0L
+                    }
                 continue
             }
             val elapsedNanos = now - lastNanos
-            // Keep the persistent ambient backdrop at 60 FPS max. The UI can still
-            // render at the display's full refresh rate without simulating particles
-            // on every 90/120 Hz display tick.
-            if (
-                persistAsBackground &&
-                introCompleted &&
-                elapsedNanos < PersistentBackgroundFrameIntervalNanos
-            ) {
-                continue
+            // Keep the persistent ambient backdrop at 60 FPS max. Use a deadline
+            // rather than "every second display frame" so 90 Hz panels can alternate
+            // one- and two-frame gaps instead of dropping to roughly 45 FPS.
+            if (persistAsBackground && introCompleted) {
+                if (nextBackgroundUpdateNanos == 0L) {
+                    nextBackgroundUpdateNanos =
+                        lastNanos + PersistentBackgroundFrameIntervalNanos
+                }
+                if (now < nextBackgroundUpdateNanos) continue
+                nextBackgroundUpdateNanos += PersistentBackgroundFrameIntervalNanos
+                if (nextBackgroundUpdateNanos <= now) {
+                    nextBackgroundUpdateNanos = now + PersistentBackgroundFrameIntervalNanos
+                }
             }
             lastNanos = now
             val dtMs = (elapsedNanos / 1_000_000f).coerceIn(1f, 50f)
