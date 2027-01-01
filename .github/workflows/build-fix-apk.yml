@@ -119,6 +119,22 @@ jobs:
           cp "$APK" artifact/YumaPlayer-test-arm64-profile.apk
           sha256sum artifact/YumaPlayer-test-arm64-profile.apk
 
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: YumaPlayer-test-arm64-debug
+          path: artifact/YumaPlayer-test-arm64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload ARM64 profile APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: YumaPlayer-test-arm64-profile
+          path: artifact/YumaPlayer-test-arm64-profile.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -158,18 +174,3 @@ jobs:
             echo "PASS: APK installed and YumaPlayer stayed running for the startup smoke test."
             adb shell dumpsys activity activities | grep -F "re.muwmix.yumaplayer.debug" || true
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: YumaPlayer-test-arm64-debug
-          path: artifact/YumaPlayer-test-arm64-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload ARM64 profile APK artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: YumaPlayer-test-arm64-profile
-          path: artifact/YumaPlayer-test-arm64-profile.apk
-          if-no-files-found: error
-          retention-days: 14
