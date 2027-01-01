@@ -56,6 +56,7 @@ import re.muwmix.yuma.utils.rememberPreference
 const val SplashRevealDurationMs: Int = 450
 const val SplashRevealRiseDp: Float = 24f
 private const val SplashUiRevealDelayMs: Long = 175L
+private const val PersistentBackgroundFrameIntervalNanos: Long = 1_000_000_000L / 60L
 
 private val CrossAccentColor = Color(255, 120, 110)
 private val CrossCoreColor = Color(0xFFFFDEDB)
@@ -381,8 +382,19 @@ fun SplashOverlay(
                 lastNanos = now
                 continue
             }
-            val dtMs = ((now - lastNanos) / 1_000_000f).coerceIn(1f, 50f)
+            val elapsedNanos = now - lastNanos
+            // Keep the persistent ambient backdrop at 60 FPS max. The UI can still
+            // render at the display's full refresh rate without simulating particles
+            // on every 90/120 Hz display tick.
+            if (
+                persistAsBackground &&
+                introCompleted &&
+                elapsedNanos < PersistentBackgroundFrameIntervalNanos
+            ) {
+                continue
+            }
             lastNanos = now
+            val dtMs = (elapsedNanos / 1_000_000f).coerceIn(1f, 50f)
 
             if (engine.update(dtMs, now / 1_000_000.0)) {
                 frameTick = now
