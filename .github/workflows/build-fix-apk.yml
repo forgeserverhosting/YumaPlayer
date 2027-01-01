@@ -79,6 +79,46 @@ jobs:
           cp "$APK" artifact/YumaPlayer-test-arm64-debug.apk
           sha256sum artifact/YumaPlayer-test-arm64-debug.apk
 
+      - name: Build x86_64 emulator APK
+        run: ./gradlew assembleGmsMobileX86_64Debug
+        env:
+          PULL_REQUEST: "false"
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          TOGETHER_BEARER_TOKEN: ${{ secrets.TOGETHER_BEARER_TOKEN }}
+          CANVAS_BEARER_TOKEN: ${{ secrets.CANVAS_BEARER_TOKEN }}
+          EXTRACTOR_BEARER: ${{ secrets.EXTRACTOR_BEARER }}
+
+      - name: Stage x86_64 emulator APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk -type f -name '*x86_64*debug*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" artifact/YumaPlayer-emulator-x86_64-debug.apk
+          sha256sum artifact/YumaPlayer-emulator-x86_64-debug.apk
+
+      - name: Build ARM64 profile APK
+        run: ./gradlew assembleGmsMobileArm64Profile
+        env:
+          PULL_REQUEST: "false"
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          TOGETHER_BEARER_TOKEN: ${{ secrets.TOGETHER_BEARER_TOKEN }}
+          CANVAS_BEARER_TOKEN: ${{ secrets.CANVAS_BEARER_TOKEN }}
+          EXTRACTOR_BEARER: ${{ secrets.EXTRACTOR_BEARER }}
+
+      - name: Stage ARM64 profile APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk -type f -name '*arm64*profile*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" artifact/YumaPlayer-test-arm64-profile.apk
+          sha256sum artifact/YumaPlayer-test-arm64-profile.apk
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -96,34 +136,40 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            APK="artifact/YumaPlayer-test-arm64-debug.apk"
-            APP_ID="re.muwmix.yumaplayer.debug"
-            adb install -r "$APK"
-            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            adb install -r "$GITHUB_WORKSPACE/artifact/YumaPlayer-emulator-x86_64-debug.apk"
+            adb shell monkey -p "re.muwmix.yumaplayer.debug" -c android.intent.category.LAUNCHER 1
             for attempt in $(seq 1 30); do
-              if adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+              if adb shell pidof "re.muwmix.yumaplayer.debug" >/dev/null 2>&1; then
                 break
               fi
               sleep 1
             done
-            if ! adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+            if ! adb shell pidof "re.muwmix.yumaplayer.debug" >/dev/null 2>&1; then
               echo "YumaPlayer did not remain running after launch."
               adb logcat -d -t 4000 | tail -n 250
               exit 1
             fi
             sleep 15
-            if ! adb shell pidof "$APP_ID" >/dev/null 2>&1; then
+            if ! adb shell pidof "re.muwmix.yumaplayer.debug" >/dev/null 2>&1; then
               echo "YumaPlayer exited during the startup smoke test."
               adb logcat -d -t 4000 | tail -n 250
               exit 1
             fi
             echo "PASS: APK installed and YumaPlayer stayed running for the startup smoke test."
-            adb shell dumpsys activity activities | grep -F "$APP_ID" || true
+            adb shell dumpsys activity activities | grep -F "re.muwmix.yumaplayer.debug" || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: YumaPlayer-test-arm64-debug
           path: artifact/YumaPlayer-test-arm64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload ARM64 profile APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: YumaPlayer-test-arm64-profile
+          path: artifact/YumaPlayer-test-arm64-profile.apk
           if-no-files-found: error
           retention-days: 14
